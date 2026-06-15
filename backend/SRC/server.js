@@ -10,6 +10,8 @@ import authRoutes from "./routes/authRoutes.js";
 
 import favoriteRoutes from "./routes/favoriteRoutes.js";
 
+import quoteRoutes from "./routes/quoteRoutes.js";
+
 dotenv.config();
 
 const app =
@@ -18,6 +20,8 @@ const app =
 app.use(cors());
 
 app.use(express.json());
+
+app.use(quoteRoutes);
 
 mongoose.connect(
   process.env.MONGO_URI
@@ -39,6 +43,10 @@ app.use(
   "/auth",
   authRoutes
 );
+
+app.get("/teste", (req, res) => {
+  res.send("rota teste funcionando");
+});
 
 app.use(
   "/favorites",

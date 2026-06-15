@@ -5,7 +5,12 @@ import { Link } from "react-router-dom";
 import { searchBooks } from "../services/googleBooks";
 
 import BookRow from "../components/BookRow";
+
 import SearchBar from "../components/SearchBar";
+
+import { getQuote } from "../services/quote";
+
+import Footer from "../components/Footer";
 
 export default function Home() {
 
@@ -22,6 +27,11 @@ export default function Home() {
 
   const [search, setSearch] =
     useState("");
+
+  const [quote, setQuote] = useState(null);
+
+  const [showQuote, setShowQuote] =
+    useState(false);
 
   // categorias
   const categories = [
@@ -147,9 +157,126 @@ export default function Home() {
 
   }, []);
 
+  useEffect(() => {
+
+    async function fetchQuote() {
+
+      const quote =
+        await getQuote();
+
+      console.log("Quote recebida:", quote);
+
+      if (quote) {
+
+        setQuote(quote);
+
+        setShowQuote(true);
+
+        setTimeout(() => {
+
+          setShowQuote(false);
+
+        }, 8000);
+
+      }
+
+    }
+
+    fetchQuote();
+
+  }, []);
+
   return (
 
     <div className="bg-black text-white min-h-screen overflow-x-hidden">
+
+      {/* NOTIFICAÇÃO LITERÁRIA */}
+      {
+        showQuote &&
+        quote && (
+
+          <div
+            className="
+            fixed
+            bottom-6
+            right-6
+            z-50
+            max-w-md
+            animate-[slideIn_0.5s_ease]
+          "
+          >
+
+            <div
+              className="
+              bg-zinc-900/95
+              backdrop-blur-md
+              border
+              border-red-600/30
+              rounded-2xl
+              shadow-2xl
+              p-5
+            "
+            >
+
+              <div className="flex justify-between items-start mb-3">
+
+                <h3 className="text-red-500 font-bold text-lg">
+
+                  📖 Citação do Dia
+
+                </h3>
+
+                <button
+
+                  onClick={() =>
+                    setShowQuote(false)
+                  }
+
+                  className="
+                  text-gray-400
+                  hover:text-white
+                  transition
+          "
+
+                >
+
+                  ✕
+
+                </button>
+
+              </div>
+
+              <p
+                className="
+                text-gray-200
+                italic
+                leading-7
+                mb-3
+              "
+              >
+
+                "{quote.content}"
+
+              </p>
+
+              <p
+                className="
+                text-gray-400
+                text-sm
+                font-semibold
+              "
+              >
+
+                — {quote.author}
+
+              </p>
+
+            </div>
+
+          </div>
+
+        )
+      }
 
       {/* HERO */}
       {
@@ -272,31 +399,40 @@ export default function Home() {
               {
                 search.trim() !== "" ? (
 
-                  <BookRow
-                    title="Resultados da Pesquisa"
-                    books={books}
-                  />
+                  books.length > 0 ? (
+
+                    <BookRow
+                      title="Resultados da Pesquisa"
+                      books={books}
+                    />
+
+                  ) : (
+
+                    <div className="flex flex-col items-center justify-center py-20 text-center">
+
+                      <h2 className="text-3xl font-bold text-white mb-4">
+                        Livro não encontrado
+                      </h2>
+
+                      <p className="text-gray-400 text-lg max-w-md">
+                        Não encontramos nenhum livro com esse título.
+                        Tente pesquisar por outro nome, autor ou gênero.
+                      </p>
+
+                    </div>
+
+                  )
 
                 ) : (
 
                   <>
-                    {/* CATEGORIAS */}
-                    {
-                      recommended.map((category) => (
-
-                        <BookRow
-
-                          key={category.title}
-
-                          title={category.title}
-
-                          books={category.books}
-
-                        />
-
-                      ))
-                    }
-
+                    {recommended.map((category) => (
+                      <BookRow
+                        key={category.title}
+                        title={category.title}
+                        books={category.books}
+                      />
+                    ))}
                   </>
 
                 )
@@ -308,7 +444,7 @@ export default function Home() {
         }
 
       </div>
-
+      <Footer />
     </div>
 
   );
